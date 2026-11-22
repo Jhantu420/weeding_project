@@ -73,7 +73,7 @@ export default function Home() {
             <div  className="absolute inset-0 flex flex-col items-center justify-center gap-1">
               <Sparkles className="w-5 h-5 text-red-800" />
 
-              <Link to="/family" className="font-bengali text-[15px] text-amber-50 font-semibold sm:text-l group-hover:scale-105 transition-all duration-300 mt-5">
+              <Link to="/family" className="font-bengali text-[11px] text-red-900-50 font-semibold sm:text-l group-hover:scale-105 transition-all duration-300 mt-5">
                 পরিচয় জানুন • Meet the Families →
               </Link>
 
