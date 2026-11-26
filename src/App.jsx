@@ -5,10 +5,12 @@ import { AlpanaCorner, MarigoldGarland } from "./components/Motifs";
 import Home from "./pages/Home";
 import Family from "./pages/Family";
 import Events from "./pages/Events";
-import Blessings from "./pages/Blessings";
+import { useSite, usePetals } from "./store/SiteStore";
 
 function Layout() {
   const { pathname } = useLocation();
+  const { data, triggerPetalShower, addPetals } = useSite();
+  const activePetals = usePetals();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   // Invitation Envelope / Curtain State
   const [isOpened, setIsOpened] = useState(false);
@@ -19,89 +21,8 @@ function Layout() {
   const audioCtxRef = useRef(null);
   const melodyTimerRef = useRef(null);
 
-  // Blessing Shower & Counter State
-  const [blessingCount, setBlessingCount] = useState(108);
-  const [activePetals, setActivePetals] = useState([]);
-  const [justBlessed, setJustBlessed] = useState(false);
-
   // Interactive Shubho Drishti State
   const [paanRevealed, setPaanRevealed] = useState(false);
-
-  // Countdown Timer State (Target: December 12, 2026, 7:30 PM IST)
-  const [timeLeft, setTimeLeft] = useState({
-    days: 27,
-    hours: 14,
-    minutes: 35,
-    seconds: 40,
-  });
-
-  // Address Copy Feedback
-  const [copiedVenue, setCopiedVenue] = useState(null);
-
-  // RSVP Form State
-  const [rsvpData, setRsvpData] = useState({
-    name: "",
-    side: "বরপক্ষ (Groom Side)",
-    guests: "2",
-    events: "সকল অনুষ্ঠান (All Events)",
-  });
-  const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
-
-  // Live Ashirwad / Blessings Wall State
-  const [blessingsList, setBlessingsList] = useState([
-    {
-      id: 1,
-      name: "সৌমিত্র ও মধুমিতা মুখার্জী",
-      relation: "মামা ও মামি",
-      message:
-        "নবদম্পতিকে জানাই আন্তরিক শুভকামনা ও আশীর্বাদ। তোমাদের নতুন জীবন সুখ, শান্তি ও ভালোবাসায় ভরে উঠুক।",
-    },
-    {
-      id: 2,
-      name: "Anirban & Priya Bose",
-      relation: "College Friends",
-      message:
-        "Heartiest congratulations Ritam & Anushka! Cannot wait for the Gaye Holud dance and the grand feast!",
-    },
-    {
-      id: 3,
-      name: "দাদু ও ঠাকুমা",
-      relation: "Grandparents",
-      message: "দুধে-ভাতে থাকো, চিরসুখী হও। ঈশ্বর তোমাদের মঙ্গল করুন।",
-    },
-  ]);
-  const [newWishName, setNewWishName] = useState("");
-  const [newWishMessage, setNewWishMessage] = useState("");
-
-  // Load Google Fonts dynamically for authentic Bengali & Regal Typography
-  useEffect(() => {
-    const link = document.createElement("link");
-    link.href =
-      "https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Noto+Serif+Bengali:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap";
-    link.rel = "stylesheet";
-    document.head.appendChild(link);
-    return () => {
-      document.head.removeChild(link);
-    };
-  }, []);
-
-  // Countdown Timer Effect
-  useEffect(() => {
-    const targetDate = new Date("2026-12-12T19:30:00+05:30").getTime();
-    const updateTimer = () => {
-      const now = Date.now();
-      const diff = Math.max(0, targetDate - now);
-      setTimeLeft({
-        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-        minutes: Math.floor((diff / 1000 / 60) % 60),
-        seconds: Math.floor((diff / 1000) % 60),
-      });
-    };
-    updateTimer();
-    const interval = setInterval(updateTimer, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   // Gentle Ambient Background Floating Petals
   useEffect(() => {
@@ -116,10 +37,10 @@ function Layout() {
         size: 10 + Math.random() * 10,
         type: types[Math.floor(Math.random() * types.length)],
       };
-      setActivePetals((prev) => [...prev.slice(-24), newPetal]);
+      addPetals([newPetal]);
     }, 900);
     return () => clearInterval(interval);
-  }, [isOpened]);
+  }, [isOpened, addPetals]);
 
   // Self-Contained Web Audio API Festive Raag Yaman / Shehnai-style Chime Loop
   const toggleMusic = () => {
@@ -183,123 +104,18 @@ function Layout() {
   // Open Invitation Card Handler
   const handleOpenCard = () => {
     setIsOpeningAnim(true);
-    triggerBlessingShower(false);
+    triggerPetalShower();
     setTimeout(() => {
       setIsOpened(true);
     }, 650);
   };
 
-  // Trigger Burst of Dhan-Durba (Paddy & Grass) + Marigold & Rose Petals
-  const triggerBlessingShower = (incrementCount = true) => {
-    if (incrementCount) {
-      setBlessingCount((c) => c + 1);
-      setJustBlessed(true);
-      setTimeout(() => setJustBlessed(false), 1800);
-    }
-    const burst = Array.from({ length: 28 }).map((_, i) => ({
-      id: Date.now() + i + Math.random(),
-      left: 10 + Math.random() * 80,
-      duration: 3 + Math.random() * 2.5,
-      size: 12 + Math.random() * 10,
-      type: i % 3 === 0 ? "dhan" : i % 2 === 0 ? "marigold" : "rose",
-    }));
-    setActivePetals((prev) => [...prev.slice(-20), ...burst]);
-  };
-
-  // Copy Venue Address Helper
-  const handleCopyAddress = (label, text) => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).catch(() => {});
-    }
-    setCopiedVenue(label);
-    setTimeout(() => setCopiedVenue(null), 2200);
-  };
-
-  // RSVP Submit Handler
-  const handleRsvpSubmit = (e) => {
-    e.preventDefault();
-    if (!rsvpData.name.trim()) return;
-    setRsvpSubmitted(true);
-    triggerBlessingShower(true);
-  };
-
-  // Add Blessing Message Handler
-  const handleAddBlessing = (e) => {
-    e.preventDefault();
-    if (!newWishName.trim() || !newWishMessage.trim()) return;
-    const item = {
-      id: Date.now(),
-      name: newWishName.trim(),
-      relation: "শুভানুধ্যায়ী • Well-Wisher",
-      message: newWishMessage.trim(),
-    };
-    setBlessingsList([item, ...blessingsList]);
-    setNewWishName("");
-    setNewWishMessage("");
-    triggerBlessingShower(true);
-  };
-
-  // Wedding Events Data
-  const weddingEvents = [
-    {
-      id: "aiburobhat",
-      bnTitle: "আইবুড়ো ভাত",
-      enTitle: "Aiburobhat (Traditional Pre-Wedding Feast)",
-      date: "বৃহস্পতিবার, ১০ই ডিসেম্বর ২০২৬ • Thursday, Dec 10, 2026",
-      time: "দুপুর ১:০০ ঘটিকা • 1:00 PM Onwards",
-      venue: "Respective Family Residences (Ballygunge & Salt Lake)",
-      desc: "The bride and groom savor their final festive meal as bachelors—a royal platter of Pancha Byanjan, Golda Chingri, Ilish, and Payesh blessed by elders.",
-      accent: "from-amber-600 to-orange-700",
-      badge: "প্রাক-বিবাহ • Pre-Wedding",
-    },
-    {
-      id: "gayeholud",
-      bnTitle: "গায়ে হলুদ ও তত্ত্ব",
-      enTitle: "Gaye Holud & Tatta Exchange",
-      date: "শনিবার, ১২ই ডিসেম্বর ২০২৬ • Saturday, Dec 12, 2026",
-      time: "সকাল ৮:৩০ ঘটিকা • 8:30 AM Onwards",
-      venue: "Sen Villa Courtyard, Salt Lake Sector-I, Kolkata",
-      desc: "A vibrant morning drenched in fragrant turmeric paste, conch shell sounds (Shankhadhwani), ululation (Uludhwani), and beautifully decorated Tatta trays.",
-      accent: "from-yellow-500 to-amber-600",
-      badge: "শুভ সকাল • Auspicious Morning",
-    },
-    {
-      id: "bibaho",
-      bnTitle: "শুভ বিবাহ ও সাত পাক",
-      enTitle: "Shubho Bibaho, Shubho Drishti & Saat Paak",
-      date: "শনিবার, ১২ই ডিসেম্বর ২০২৬ • Saturday, Dec 12, 2026",
-      time: "সন্ধ্যা ৭:৩০ ঘটিকা • 7:30 PM (গোধূলি লগ্ন)",
-      venue: "Sovabazar Heritage Rajbari Courtyard, North Kolkata",
-      desc: "Arrival of Bor Jatri, seven sacred circles (Saat Paak) on Piri, the magical Shubho Drishti behind betel leaves, Mala Bodol, and Sindoor Daan.",
-      accent: "from-red-700 to-rose-900",
-      badge: "মূল অনুষ্ঠান • Main Ceremony",
-    },
-    {
-      id: "boubhaat",
-      bnTitle: "বৌভাত ও প্রীতিভোজ",
-      enTitle: "Bou Bhaat & Grand Reception",
-      date: "সোমবার, ১৪ই ডিসেম্বর ২০২৬ • Monday, Dec 14, 2026",
-      time: "সন্ধ্যা ৭:০০ ঘটিকা • 7:00 PM Onwards",
-      venue: "The Royal Banyan Lawn, Eco Park, New Town, Kolkata",
-      desc: "The groom warmly welcomes his bride into her new home with Bhaat-Kapor, followed by an evening of Rabindra Sangeet, adda, and authentic Bengali feast.",
-      accent: "from-emerald-700 to-teal-900",
-      badge: "প্রীতিভোজ • Grand Feast",
-    },
-  ];
-
   return (
     <div
       className="min-h-screen bg-[#FFF8E7] text-[#3B0A0A] relative overflow-x-hidden selection:bg-red-800 selection:text-amber-100"
-      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
     >
       {/* Embedded Keyframe Animations & Font Utilities */}
       <style>{`
-        .font-bengali {
-          font-family: 'Noto Serif Bengali', serif;
-        }
-        .font-regal {
-          font-family: 'Cinzel Decorative', serif;
-        }
         @keyframes sway {
           0%, 100% { transform: rotate(-3.5deg); }
           50% { transform: rotate(3.5deg); }
@@ -429,7 +245,7 @@ function Layout() {
               {/* Couple Names */}
               {/* Couple Names */}
               <p className="font-regal text-xl sm:text-2xl text-yellow-200 mt-2 font-bold drop-shadow-lg">
-                Ritam &amp; Anushka
+                {data.couple.namesLine}
               </p>
               {/* Banana Tree - EKHON PICHONE / NICHE */}
               <img
@@ -538,22 +354,22 @@ function Layout() {
       </button>*/}
 
 {/*      <nav className="relative z-30 pt-20 flex flex-wrap justify-center gap-2 px-4">
-        {[["/", "প্রচ্ছদ • Home"], ["/family", "পরিচয় • Family"], ["/events", "অনুষ্ঠান • Events"], ["/blessings", "আশীর্বাদ • Blessings"]].map(([to, label]) => (
+        {[["/", "প্রচ্ছদ • Home"], ["/family", "পরিচয় • Family"], ["/events", "অনুষ্ঠান • Events"]].map(([to, label]) => (
           <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `px-4 py-2 rounded-full text-sm font-bengali font-semibold border transition-colors ${isActive ? "bg-red-900 text-amber-100 border-amber-400" : "bg-white/80 text-red-900 border-amber-300 hover:bg-amber-100"}`}>{label}</NavLink>
         ))}
       </nav>*/}
-      <Outlet context={{ triggerBlessingShower, timeLeft, weddingEvents, copiedVenue, handleCopyAddress, blessingsList, newWishName, setNewWishName, newWishMessage, setNewWishMessage, handleAddBlessing }} />
+      <Outlet />
       <footer className="mt-8 bg-[#3B0404] text-amber-100 py-12 px-4 text-center border-t-4 border-amber-500">
         <div className="max-w-3xl mx-auto">
           <p className="font-bengali text-2xl sm:text-3xl font-bold text-amber-300">
-            ॥ ইতি বিনীত — চ্যাটার্জী ও সেন পরিবার ॥
+            ॥ ইতি বিনীত — {data.couple.footerFamilies} ॥
           </p>
           <p className="font-bengali text-base text-amber-100/85 mt-2">
             আপনার স্নেহ ও আশীর্বাদ আমাদের একান্ত কাম্য।
           </p>
           <div className="w-24 h-0.5 bg-amber-500/40 mx-auto my-5" />
           <p className="font-regal text-sm tracking-widest text-amber-400">
-            RITAM ♥ ANUSHKA • DECEMBER 2026 • KOLKATA
+            {data.couple.footerLine}
           </p>
         </div>
       </footer>
@@ -568,8 +384,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/family" element={<Family />} />
         <Route path="/events" element={<Events />} />
-        <Route path="/blessings" element={<Blessings />} />
-      </Route>
+              </Route>
     </Routes>
   );
 }

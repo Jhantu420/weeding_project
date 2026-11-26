@@ -1,11 +1,45 @@
-import React from "react";
-import { Link, useOutletContext } from "react-router-dom";
-import { Calendar, Clock, MapPin, Sparkles, Copy, Check, Send, ChevronDown, ExternalLink } from "lucide-react";
-import { AlpanaCorner, AlpanaDivider, RevealSection } from "../components/Motifs";
-
+import React, { useRef, useEffect } from "react";
+import { useSite, useCountdown } from "../store/SiteStore";
+import { Calendar, Clock, MapPin, Copy, Check, ExternalLink, ChevronDown, } from "lucide-react";
+import { RevealSection } from "../components/Motifs";
 export default function Events() {
-  const { weddingEvents, copiedVenue, handleCopyAddress } = useOutletContext();
-  return (<>
+  const { weddingEvents, copiedVenue, handleCopyAddress, data } = useSite();
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = true;
+      videoRef.current.play().catch(() => {});
+    }
+  }, []);
+
+  return (
+    <>
+      <section className="pt-20 sm:pt-12 pb-6 px-4">
+        <RevealSection className="max-w-4xl mx-auto">
+          <div className="flex flex-col items-center text-center">
+
+            <div className="relative w-full max-w-">
+              <div className="absolute -inset-2 rounded- border border-[#C6A15B]/50 pointer-events-none" />
+              <div className="relative overflow-hidden rounded-[1.6rem] shadow-[0_24px_50px_-20px_rgba(74,14,18,0.45)] bg-black aspect-[9/16] border-4 border-white">
+                <video
+                  ref={videoRef}
+                  className="w-full h-full object-cover pointer-events-none"
+                  src={data.media.eventsVideo}
+                  autoPlay muted loop playsInline preload="auto"
+                  controls={false} disablePictureInPicture disableRemotePlayback
+                  onContextMenu={(e) => e.preventDefault()}
+                />
+                <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/50 to-transparent pointer-events-none" />
+              </div>
+            </div>
+            <div className="mt-10 flex justify-center">
+            <ChevronDown className="w-6 h-6 text-red-800/60 animate-bounce" />
+          </div>
+          </div>
+        </RevealSection>
+      </section>
+
       <section className="py-12 sm:py-16 px-4">
         <RevealSection className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
@@ -23,66 +57,74 @@ export default function Events() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
             {weddingEvents.map((ev) => (
-              <div
+              <article
                 key={ev.id}
-                className="group rounded-3xl bg-white p-6 sm:p-8 shadow-lg hover:shadow-2xl transition-all duration-300 border border-amber-300/80 flex flex-col justify-between relative overflow-hidden"
+                className="group rounded- bg-white shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 border border-amber-300/80 flex flex-col overflow-hidden"
               >
-                {/* Top Decorative Gradient Strip */}
-                <div
-                  className={`absolute top-0 left-0 right-0 h-2 bg-gradient-to-r ${ev.accent}`}
-                />
+                <div className="relative w-full aspect-[3/2] overflow-hidden bg-amber-100">
+                  <img
+                    src={ev.image}
+                    alt={ev.enTitle}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
 
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-950 text-xs font-bengali font-semibold">
-                      {ev.badge}
-                    </span>
+                  <span className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-white/95 text-amber-950 text-xs font-bengali font-bold shadow-md backdrop-blur">
+                    {ev.badge}
+                  </span>
+
+                  <div className="absolute bottom-0 left-0 right-0 p-5">
+                    <h3 className="font-bengali text- leading-tight sm:text-3xl font-bold text-white drop-shadow-lg">
+                      {ev.bnTitle}
+                    </h3>
+                    <p className="text- font-bold text-amber-200 mt-1 drop-shadow">
+                      {ev.enTitle}
+                    </p>
                   </div>
 
-                  <h3 className="font-bengali text-2xl sm:text-3xl font-bold text-red-900">
-                    {ev.bnTitle}
-                  </h3>
-                  <p className="text-sm font-bold text-amber-800 mt-0.5">
-                    {ev.enTitle}
-                  </p>
+                  <div
+                    className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${ev.accent}`}
+                  />
+                </div>
 
-                  <p className="text-stone-600 text-sm leading-relaxed mt-4">
+                <div className="p-6 sm:p-7 flex flex-col flex-1">
+                  <p className="text-stone-600 text-sm leading-relaxed flex-1">
                     {ev.desc}
                   </p>
-                </div>
 
-                <div className="mt-6 pt-4 border-t border-amber-200/70 space-y-2.5 text-sm">
-                  <div className="flex items-start gap-2.5 text-stone-800">
-                    <Calendar className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
-                    <span className="font-bengali font-medium">{ev.date}</span>
-                  </div>
-                  <div className="flex items-start gap-2.5 text-stone-800">
-                    <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                    <span className="font-bengali font-medium">{ev.time}</span>
-                  </div>
-                  <div className="flex items-start justify-between gap-2 text-stone-800">
-                    <div className="flex items-start gap-2.5">
-                      <MapPin className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                      <span className="font-medium">{ev.venue}</span>
+                  <div className="mt-6 pt-4 border-t border-amber-200/70 space-y-2.5 text-sm">
+                    <div className="flex items-start gap-2.5 text-stone-800">
+                      <Calendar className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+                      <span className="font-bengali font-medium">{ev.date}</span>
                     </div>
-                    <button
-                      onClick={() => handleCopyAddress(ev.id, ev.venue)}
-                      title="Copy Venue Address"
-                      className="shrink-0 p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition-colors cursor-pointer"
-                    >
-                      {copiedVenue === ev.id ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-700" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                    </button>
+                    <div className="flex items-start gap-2.5 text-stone-800">
+                      <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                      <span className="font-bengali font-medium">{ev.time}</span>
+                    </div>
+                    <div className="flex items-start justify-between gap-2 text-stone-800">
+                      <div className="flex items-start gap-2.5">
+                        <MapPin className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                        <span className="font-medium">{ev.venue}</span>
+                      </div>
+                      <button
+                        onClick={() => handleCopyAddress(ev.id, ev.venue)}
+                        title="Copy Venue Address"
+                        className="shrink-0 p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition-colors cursor-pointer"
+                      >
+                        {copiedVenue === ev.id ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-700" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
 
-          {/* Quick Map Direction Bar */}
           <div className="mt-10 rounded-2xl bg-amber-100/80 border border-amber-300 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3 text-center sm:text-left">
               <div className="w-11 h-11 rounded-full bg-red-900 text-amber-200 flex items-center justify-center shrink-0">
@@ -93,13 +135,12 @@ export default function Events() {
                   বিবাহ বাসর ও প্রীতিভোজের পথনির্দেশ
                 </h4>
                 <p className="text-xs sm:text-sm text-stone-700">
-                  Sovabazar Heritage Rajbari (North Kolkata) &amp; Eco Park
-                  Banquets (New Town)
+                 শিবালয় ম্যারেজ হল, খালোড় কালীবাড়ি, বাগনান, হাওড়া
                 </p>
               </div>
             </div>
             <a
-              href="https://maps.google.com/?q=Sovabazar+Rajbari+Kolkata"
+              href={data.mapsLink}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-red-900 text-amber-50 text-sm font-semibold hover:bg-red-800 transition-colors shrink-0"
@@ -110,4 +151,6 @@ export default function Events() {
           </div>
         </RevealSection>
       </section>
-</>); }
+    </>
+  );
+}

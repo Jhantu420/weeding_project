@@ -1,1 +1,18 @@
+/* Fonts — the ONE place they are loaded and defined. */
+@import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Noto+Serif+Bengali:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
+
+@font-face {
+  font-family: "FN Mahin Dui Dashok";
+  src: url("./data/FN Mahin Dui Dashok Regular.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Serif Bengali", ui-sans-serif, system-ui, sans-serif;
+  /* Keeps className="font-bengali" working everywhere, now using FN Mahin Dui Dashok */
+  --font-bengali: "FN Mahin Dui Dashok", "Noto Serif Bengali", serif;
+  --font-regal: "Cinzel Decorative", "Noto Serif Bengali", serif;
+}
