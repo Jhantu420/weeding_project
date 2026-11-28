@@ -7,11 +7,18 @@ export default function Events() {
   const videoRef = useRef(null);
 
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.muted = true;
-      videoRef.current.play().catch(() => {});
-    }
-  }, []);
+  const video = videoRef.current;
+
+  if (!video) return;
+
+  video.muted = false;
+  video.play().catch(() => {});
+
+  return () => {
+    video.pause();
+    video.currentTime = 0;
+  };
+}, [data.media.eventsVideo]);
 
   return (
     <>
@@ -19,8 +26,8 @@ export default function Events() {
         <RevealSection className="max-w-4xl mx-auto">
           <div className="flex flex-col items-center text-center">
 
-            <div className="relative w-full max-w-">
-              <div className="absolute -inset-2 rounded- border border-[#C6A15B]/50 pointer-events-none" />
+            <div className="relative w-full max-w-[420px]">
+              <div className="absolute -inset-2 rounded-[2rem] border border-[#C6A15B]/50 pointer-events-none" />
               <div className="relative overflow-hidden rounded-[1.6rem] shadow-[0_24px_50px_-20px_rgba(74,14,18,0.45)] bg-black aspect-[9/16] border-4 border-white">
                 <video
                   ref={videoRef}

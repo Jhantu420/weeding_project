@@ -21,12 +21,18 @@ export default function Family() {
   const videoRef = useRef(null);
 
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.muted = true;
-      videoRef.current.play().catch(() => {});
-    }
-    console.log(data.families.screenshort1.image)
-  }, []);
+  const video = videoRef.current;
+
+  if (!video) return;
+
+  video.muted = false;
+  video.play().catch(() => {});
+
+  return () => {
+    video.pause();
+    video.currentTime = 0;
+  };
+}, [data.media.familyVideo]);
 
   return (
     <div className="bg-[#FFF9EE] text-[#2B2320]">
@@ -61,34 +67,7 @@ export default function Family() {
 
             {/* ============ EVENTS BADGE — overlaps video + ZOOMS in/out, animation REUSED from App.jsx ============ */}
             {/* Outer div = position (-mt-*) + zoom (animate-zoom-rapid from App.jsx). Inner Link = click only, no hover scale so it won't fight the zoom. */}
-            <div className="animate-zoom-rapid relative z-10 mx-auto -mt-28 sm:-mt-32 w-[210px] h-[210px] sm:w-[240px] sm:h-[240px]">
-              <Link
-                to="/events"
-                aria-label="অনুষ্ঠান — Events"
-                className="group relative block w-full h-full active:scale-[0.98]"
-              >
-                <img
-                  src="/fam_btn.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-contain drop-shadow-[0_18px_30px_rgba(74,14,18,0.35)]"
-                />
-                <span className="absolute inset-x-0 top-6 h-[62%] flex flex-col items-center justify-center text-center px-6">
-                  <span className="font-bengali font-black leading-none text-[30px] sm:text-[35px] tracking-tight bg-gradient-to-b from-[#FFF3C4] via-[#E9C97A] to-[#C6A15B] bg-clip-text text-transparent drop-shadow-[0_1px_0_rgba(0,0,0,0.25)]">
-                    অনুষ্ঠান
-                  </span>
-                  <span className="flex items-center gap-2 mt-2.5">
-                    <span className="h-px w-9 bg-gradient-to-r from-transparent to-[#E9C97A]" />
-                    <span className="w-1.5 h-1.5 rotate-45 bg-[#E9C97A]" />
-                    <span className="h-px w-9 bg-gradient-to-l from-transparent to-[#E9C97A]" />
-                  </span>
-                  <span className="mt-2 text-[10px] sm:text-[13px] font-bold uppercase tracking-[0.42em] text-[#F5E6B8] pl-[0.42em]">
-                    Events
-                  </span>
-                </span>
-                <span className="sr-only">Go to Events</span>
-              </Link>
-            </div>
+            
             <div className="mt-10 flex justify-center">
             <ChevronDown className="w-6 h-6 text-red-800/60 animate-bounce" />
           </div>
@@ -179,8 +158,24 @@ export default function Family() {
                 <span key={t} className="px-3.5 py-1.5 rounded-full bg-[#FFF9EE] border border-[#E8DCC2] text-[11px] font-bold text-[#4A0E12]">{t}</span>
               ))}
             </div>
-             <img src={data.families.screenshort2.image} alt="Groom's family" className="w-full  sm:h-[260px] object-contain group-hover:scale-[1.04] transition-transform duration-700 mt-10 rounded-xl" loading="lazy" />
-            <img src={data.families.screenshort1.image} alt="Groom's family" className="w-full sm:h-[260px] object-contain group-hover:scale-[1.04] transition-transform duration-700 mt-10 rounded-xl" loading="lazy" />
+             {/* Bottom Images - Responsive Side by Side */}
+<div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+
+  <img
+    src={data.families.screenshort2.image}
+    alt="Wedding Family Moments"
+    className="w-full h-auto sm:h-[560px] sm:w-[560px] object-contain rounded-xl transition-transform duration-700 hover:scale-[1.02]"
+    loading="lazy"
+  />
+
+  <img
+    src={data.families.screenshort1.image}
+    alt="Wedding Family Moments"
+    className="w-full h-auto sm:h-[560px] sm:w-[560px] rounded-xl object-contain transition-transform duration-700 hover:scale-[1.02]"
+    loading="lazy"
+  />
+
+</div>
           </div>
         </RevealSection>
       </section>
@@ -195,7 +190,9 @@ export default function Family() {
             <AlpanaCorner className="w-20 h-20 text-[#C6A15B]/15 absolute -bottom-2 -right-2" rotate={180} />
 
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur text-[11px] font-bold tracking-[0.22em] uppercase text-[#E9C97A]"><CalendarHeart className="w-4 h-4" /> গোধূলি লগ্নের প্রতীক্ষায়</span>
-            <h2 className="font-regal text-[26px] sm:text-[34px] font-bold tracking-wide mt-4 leading-tight">Counting Down to <span className="text-[#E9C97A]">Shubho Bibaho</span></h2>
+            <h2 className="font-bengali  text-[26px] sm:text-[34px] font-bold tracking-wide mt-4 leading-tight">
+  আর মাত্র কিছু <span className="text-[#E9C97A]">ক্ষণের অপেক্ষা...</span>
+</h2>
             <p className="text-xs sm:text-sm text-white/70 mt-2">{data.wedding.dateLabel}</p>
 
             <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-2xl mx-auto relative">
@@ -214,10 +211,36 @@ export default function Family() {
               ))}
             </div>
 
-            <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link to="/events" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#E9C97A] text-[#4A0E12] text-sm font-black shadow-lg hover:bg-white hover:gap-3 transition-all">View All Events <ArrowRight className="w-4 h-4" /></Link>
-            </div>
+            
           </div>
+          <div className="animate-zoom-rapid relative z-1 mx-auto -mt-16 sm:-mt-32 sm:top-22 w-[210px] h-[210px] sm:w-[200px] sm:h-[200px]">
+              <Link
+                to="/events"
+                aria-label="অনুষ্ঠান — Events"
+                className="group relative block w-full h-full active:scale-[0.98]"
+              >
+                <img
+                  src="/fam_btn.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-contain drop-shadow-[0_18px_30px_rgba(74,14,18,0.35)]"
+                />
+                <span className="absolute inset-x-0 top-6 h-[62%] flex flex-col items-center justify-center text-center px-6">
+                  <span className="font-bengali font-black leading-none text-[30px] sm:text-[35px] tracking-tight bg-gradient-to-b from-[#FFF3C4] via-[#E9C97A] to-[#C6A15B] bg-clip-text text-transparent drop-shadow-[0_1px_0_rgba(0,0,0,0.25)]">
+                    অনুষ্ঠান
+                  </span>
+                  <span className="flex items-center gap-2 mt-2.5">
+                    <span className="h-px w-9 bg-gradient-to-r from-transparent to-[#E9C97A]" />
+                    <span className="w-1.5 h-1.5 rotate-45 bg-[#E9C97A]" />
+                    <span className="h-px w-9 bg-gradient-to-l from-transparent to-[#E9C97A]" />
+                  </span>
+                  <span className="mt-2 text-[10px] sm:text-[13px] font-bold uppercase tracking-[0.42em] text-[#F5E6B8] pl-[0.42em]">
+                    Events
+                  </span>
+                </span>
+                <span className="sr-only">Go to Events</span>
+              </Link>
+            </div>
         </RevealSection>
       </section>
 
