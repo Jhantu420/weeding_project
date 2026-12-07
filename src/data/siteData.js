@@ -3,7 +3,6 @@
    Runtime changes: useSite().setData({...}) or useSite().updateEvent(id, {...})
    ========================================================================== */
 
-
 /* ==========================================================================
    CENTRAL DATA — edit anything here and it changes across the whole app.
    Runtime changes: useSite().setData({...}) or useSite().updateEvent(id, {...})
@@ -14,7 +13,7 @@ export const siteData = {
     groomEn: "Mintu",
     brideEn: "Rinku",
     namesLine: "Mintu & Rinku",
-    footerFamilies: "সাঁতরা ও মান্না পরিবার",
+    footerFamilies: "মান্না পরিবার",
     footerLine: "MINTU ♥ RINKU • JANUARY 2027 • BAGNAN, HOWRAH",
   },
 
@@ -24,7 +23,8 @@ export const siteData = {
     dateLabel: "Tuesday, 26th January 2027 • ১১ই মাঘ, ১৪৩৩ বঙ্গাব্দ",
   },
 
-  mapsLink: "https://maps.google.com/?q=Shibalaya+Marriage+Hall+Khalor+Bagnan+Howrah",
+  mapsLink:
+    "https://maps.app.goo.gl/vrgRLPooFLVkDgoM9",
 
   // Media paths (files live in /public)
   media: {
@@ -46,12 +46,19 @@ export const siteData = {
       image: "/family2.png",
       bnName: "কল্যাণীয়া রিঙ্কু",
       enName: "Rinku Manna",
-      bnParents: ["শ্রীযুক্ত প্রদীপ কুমার মান্না ও শ্রীমতী শিল্পী মান্নার", "কনিষ্ঠা কন্যা"],
-      enParents: "Daughter of Mr. Pradeep Kumar & Mrs. Shilpi Manna",
-      location: "খালোড়, দক্ষিণ পল্লী, বাগনান, হাওড়া • Khalor, Dakshin Pally, Bagnan, Howrah",
+      bnParents: [
+        "শ্রীযুক্ত প্রদীপ কুমার মান্না ও শ্রীমতী শিপ্রা মান্নার",
+        "কনিষ্ঠা কন্যা",
+      ],
+      brother: "সুদীপ কুমার মান্না",
+      enBrother: "Sudip Kumar Manna",
+      enParents:
+        "Daughter of Mr. Pradeep Kumar & Mrs. Shipra Manna",
+      location:
+        "খালোড়, দক্ষিণ পল্লী, বাগনান, হাওড়া • Khalor, Dakshin Pally, Bagnan, Howrah",
     },
-    screenshort1:{image:"/screenshort1.png"},
-    screenshort2:{image:"/screenshort2.png"},
+    screenshort1: { image: "/screenshort1.png" },
+    screenshort2: { image: "/screenshort2.png" },
   },
 
   events: [
@@ -60,12 +67,12 @@ export const siteData = {
       image: "/iburo_vat.jpg",
       bnTitle: "আইবুড়ো ভাত",
       enTitle: "Aiburobhat (Traditional Pre-Wedding Feast)",
-      date: "মঙ্গলবার, ২৬শে জানুয়ারি ২০২৭ • Tuesday, Jan 26, 2027",
-      time: "সন্ধ্যা • Evening",
+      date: "মঙ্গলবার, ২৫শে জানুয়ারি ২০২৭ • Tuesday, Jan 25, 2027",
+      time: "দুপুরে",
       venue: "শিবালয় ম্যারেজ হল, খালোড় কালীবাড়ি, বাগনান, হাওড়া",
       desc: "অবিবাহিত জীবনের শেষ বিশেষ আয়োজনে গুরুজনদের আশীর্বাদে পঞ্চব্যঞ্জন, মাছ, মিষ্টি ও পায়েসের রাজকীয় আপ্যায়ন।",
       accent: "from-red-700 to-rose-900",
-      badge: "প্রাক-বিবাহ • Pre-Wedding",
+      badge: "প্রাক-বিবাহ ",
     },
     {
       id: "gayeholud",
@@ -73,7 +80,7 @@ export const siteData = {
       bnTitle: "গায়ে হলুদ ও তত্ত্ব",
       enTitle: "Gaye Holud & Tatta Exchange",
       date: "মঙ্গলবার, ২৬শে জানুয়ারি ২০২৭ • Tuesday, Jan 26, 2027",
-      time: "সন্ধ্যা • Evening",
+      time: "সকালে • Morning",
       venue: "শিবালয় ম্যারেজ হল, খালোড় কালীবাড়ি, বাগনান, হাওড়া",
       desc: "শাঁখ, উলুধ্বনি ও মঙ্গল পরিবেশে সুগন্ধি হলুদ ছোঁয়ানো এবং সাজানো তত্ত্ব আদান-প্রদানের আনন্দময় রীতি।",
       accent: "from-yellow-500 to-amber-600",
@@ -90,7 +97,7 @@ export const siteData = {
       desc: "মঙ্গল শঙ্খ ও সানাইয়ের সুরে এবং বৈদিক মন্ত্রোচ্চারণে অগ্নিদেবতা ও প্রজাপতি ঋষিকে সাক্ষী রেখে শুভ পরিণয় ও অতিথি আপ্যায়ন।",
       accent: "from-red-700 to-rose-900",
       badge: "শুভ বিবাহ • Wedding",
-    }
+    },
   ],
 
   // Seed blessings (visitor-added ones are stored separately and shown on top)

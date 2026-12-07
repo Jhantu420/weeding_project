@@ -11,7 +11,9 @@ function Layout() {
   const { pathname } = useLocation();
   const { data, triggerPetalShower, addPetals } = useSite();
   const activePetals = usePetals();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   // Invitation Envelope / Curtain State
   const [isOpened, setIsOpened] = useState(false);
   const [isOpeningAnim, setIsOpeningAnim] = useState(false);
@@ -111,9 +113,7 @@ function Layout() {
   };
 
   return (
-    <div
-      className="min-h-screen bg-[#FFF8E7] text-[#3B0A0A] relative overflow-x-hidden selection:bg-red-800 selection:text-amber-100"
-    >
+    <div className="min-h-screen bg-[#FFF8E7] text-[#3B0A0A] relative overflow-x-hidden selection:bg-red-800 selection:text-amber-100">
       {/* Embedded Keyframe Animations & Font Utilities */}
       <style>{`
         @keyframes sway {
@@ -331,7 +331,7 @@ function Layout() {
       <MarigoldGarland />
 
       {/*{/* Floating Ambient Music Toggle Button */}
-{/*      <button
+      {/*      <button
         onClick={toggleMusic}
         aria-label="Toggle Festive Melody"
         className="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-red-900/95 text-amber-100 border-2 border-amber-400/80 shadow-2xl hover:bg-red-800 transition-all cursor-pointer backdrop-blur-sm"
@@ -353,7 +353,7 @@ function Layout() {
         )}
       </button>*/}
 
-{/*      <nav className="relative z-30 pt-20 flex flex-wrap justify-center gap-2 px-4">
+      {/*      <nav className="relative z-30 pt-20 flex flex-wrap justify-center gap-2 px-4">
         {[["/", "প্রচ্ছদ • Home"], ["/family", "পরিচয় • Family"], ["/events", "অনুষ্ঠান • Events"]].map(([to, label]) => (
           <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `px-4 py-2 rounded-full text-sm font-bengali font-semibold border transition-colors ${isActive ? "bg-red-900 text-amber-100 border-amber-400" : "bg-white/80 text-red-900 border-amber-300 hover:bg-amber-100"}`}>{label}</NavLink>
         ))}
@@ -371,6 +371,13 @@ function Layout() {
           <p className="font-regal text-sm tracking-widest text-amber-400">
             {data.couple.footerLine}
           </p>
+          <div className="w-24 h-0.5 bg-amber-500/40 mx-auto my-5" />
+          <a
+            href="tel:+918918131201"
+            className="font-regal text-sm tracking-widest text-amber-400 hover:text-amber-300 transition-colors"
+          >
+            Contact - 8918131201 (সুদীপ কুমার মান্না)
+          </a>
         </div>
       </footer>
     </div>
@@ -384,7 +391,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/family" element={<Family />} />
         <Route path="/events" element={<Events />} />
-              </Route>
+      </Route>
     </Routes>
   );
 }
